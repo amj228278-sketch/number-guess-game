@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خمّن الرقم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0f0d24;
+    --bg-panel: #1c1938;
+    --bg-panel-2: #241f47;
+    --gold: #e8b84b;
+    --gold-soft: #f0cd7c;
+    --cold: #3fd1c4;
+    --hot: #ff6b5b;
+    --text: #f1ede4;
+    --muted: #9490b3;
+    --line: rgba(232,184,75,0.18);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 20% -10%, #2a2560 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 110%, #2a1f4d 0%, transparent 50%),
+      var(--bg-deep);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-x: hidden;
+  }
+
+  /* نجوم خلفية بسيطة */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 20%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1.5px 1.5px at 80% 15%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 50% 60%, rgba(255,255,255,0.35), transparent),
+      radial-gradient(1.5px 1.5px at 30% 80%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 70% 90%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1.5px 1.5px at 90% 55%, rgba(255,255,255,0.4), transparent);
+    opacity: 0.7;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-2));
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 40px 36px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.45), 0 0 0 1px rgba(232,184,75,0.05) inset;
+  }
+
+  .eyebrow {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: var(--gold);
+    text-align: center;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: 0.85;
+  }
+
+  h1 {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 900;
+    font-size: 32px;
+    text-align: center;
+    margin: 0 0 6px;
+    background: linear-gradient(90deg, var(--gold-soft), var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14.5px;
+    margin-bottom: 30px;
+  }
+
+  /* ---------- شاشة القائمة ---------- */
+  .levels { display: flex; flex-direction: column; gap: 12px; }
+
+  .level-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    text-align: right;
+  }
+  .level-btn:hover {
+    border-color: var(--gold);
+    background: rgba(232,184,75,0.08);
+    transform: translateY(-2px);
+  }
+  .level-title { font-weight: 700; font-size: 16.5px; }
+  .level-desc { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .level-icon {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--gold);
+    opacity: 0.8;
+  }
+
+  /* ---------- نماذج الإدخال ---------- */
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: block;
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .field input {
+    width: 100%;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 17px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .field input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(232,184,75,0.15);
+  }
+
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.15s ease;
+  }
+  .btn-primary {
+    background: linear-gradient(90deg, var(--gold-soft), var(--gold));
+    color: #241a06;
+  }
+  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--gold); }
+
+  .error-msg {
+    color: var(--hot);
+    font-size: 13px;
+    margin: -8px 0 14px;
+    min-height: 16px;
+  }
+
+  /* ---------- شاشة اللعب ---------- */
+  .hidden { display: none !important; }
+
+  .status-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+  .status-row b { color: var(--gold); font-weight: 700; }
+
+  /* البوصلة - العنصر المميز */
+  .gauge-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  .gauge {
+    width: 260px;
+    height: 150px;
+    position: relative;
+  }
+  .gauge svg { width: 100%; height: 100%; overflow: visible; }
+  .needle {
+    transform-origin: 130px 130px;
+    transition: transform 0.6s cubic-bezier(.4,1.6,.4,1);
+  }
+  .gauge-label {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 900;
+    font-size: 18px;
+    margin-top: -6px;
+    letter-spacing: 0.5px;
+  }
+  .gauge-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .direction-msg {
+    text-align: center;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    min-height: 22px;
+    margin-bottom: 16px;
+  }
+
+  .guess-row {
+    display: flex;
+    gap: 10px;
+  }
+  .guess-row input { flex: 1; text-align: center; font-size: 22px; font-weight: 700; }
+  .guess-row button {
+    width: 110px;
+    flex-shrink: 0;
+  }
+
+  /* ---------- شاشة النتيجة ---------- */
+  .result-icon {
+    text-align: center;
+    font-size: 52px;
+    margin-bottom: 8px;
+  }
+  .result-title {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 900;
+    font-size: 24px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .result-desc {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14.5px;
+    margin-bottom: 26px;
+  }
+  .result-desc b { color: var(--gold-soft); }
+
+  @keyframes pop {
+    0% { transform: scale(0.9); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .card { animation: pop 0.35s ease; }
+
+  @media (max-width: 480px) {
+    .card { padding: 30px 22px; }
+    .gauge { width: 220px; height: 130px; }
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<div class="card">
+  <div class="eyebrow">لعبة العقل</div>
+  <h1>خمّن الرقم</h1>
+  <div class="subtitle" id="subtitle">اختر مستوى الصعوبة وابدأ البحث عن الرقم السرّي</div>
+
+  <!-- شاشة القائمة -->
+  <div id="screen-menu" class="levels">
+    <button class="level-btn" data-min="1" data-max="10" data-att="5">
+      <div>
+        <div class="level-title">سهل</div>
+        <div class="level-desc">من 1 إلى 10 — 5 محاولات</div>
+      </div>
+      <div class="level-icon">I</div>
+    </button>
+    <button class="level-btn" data-min="1" data-max="50" data-att="7">
+      <div>
+        <div class="level-title">متوسط</div>
+        <div class="level-desc">من 1 إلى 50 — 7 محاولات</div>
+      </div>
+      <div class="level-icon">II</div>
+    </button>
+    <button class="level-btn" data-min="1" data-max="100" data-att="10">
+      <div>
+        <div class="level-title">صعب</div>
+        <div class="level-desc">من 1 إلى 100 — 10 محاولات</div>
+      </div>
+      <div class="level-icon">III</div>
+    </button>
+    <button class="level-btn" id="btn-custom">
+      <div>
+        <div class="level-title">تخصيص</div>
+        <div class="level-desc">حدد النطاق وعدد المحاولات بنفسك</div>
+      </div>
+      <div class="level-icon">✦</div>
+    </button>
+  </div>
+
+  <!-- شاشة التخصيص -->
+  <div id="screen-custom" class="hidden">
+    <div class="field">
+      <label>رقم البداية</label>
+      <input type="number" id="input-min" placeholder="مثال: 1">
+    </div>
+    <div class="field">
+      <label>رقم النهاية</label>
+      <input type="number" id="input-max" placeholder="مثال: 100">
+    </div>
+    <div class="field">
+      <label>عدد المحاولات</label>
+      <input type="number" id="input-att" placeholder="مثال: 10">
+    </div>
+    <div class="error-msg" id="custom-error"></div>
+    <button class="btn btn-primary" id="btn-start-custom">ابدأ اللعب</button>
+    <button class="btn btn-ghost" id="btn-back-1">رجوع</button>
+  </div>
+
+  <!-- شاشة اللعب -->
+  <div id="screen-play" class="hidden">
+    <div class="status-row">
+      <span>النطاق: <b id="play-range">1 - 10</b></span>
+      <span>المحاولة <b id="play-attempt">1</b> / <span id="play-max-att">5</span></span>
+    </div>
+
+    <div class="gauge-wrap">
+      <div class="gauge">
+        <svg viewBox="0 0 260 150">
+          <defs>
+            <linearGradient id="track" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3fd1c4"/>
+              <stop offset="50%" stop-color="#e8b84b"/>
+              <stop offset="100%" stop-color="#ff6b5b"/>
+            </linearGradient>
+          </defs>
+          <path d="M 20 130 A 110 110 0 0 1 240 130" fill="none" stroke="url(#track)" stroke-width="14" stroke-linecap="round"/>
+          <g class="needle" id="needle">
+            <line x1="130" y1="130" x2="130" y2="34" stroke="#f1ede4" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="130" cy="130" r="8" fill="#f1ede4"/>
+          </g>
+        </svg>
+      </div>
+      <div class="gauge-label" id="gauge-label" style="color: var(--muted);">جاهز؟</div>
+      <div class="gauge-sub">كل ما اقتربت، ينحرف المؤشر نحو الأحمر</div>
+    </div>
+
+    <div class="direction-msg" id="direction-msg"></div>
+
+    <div class="guess-row">
+      <input type="number" id="input-guess" placeholder="اكتب تخمينك هنا">
+      <button class="btn btn-primary" id="btn-submit-guess">تخمين</button>
+    </div>
+  </div>
+
+  <!-- شاشة النتيجة -->
+  <div id="screen-result" class="hidden">
+    <div class="result-icon" id="result-icon">🏆</div>
+    <div class="result-title" id="result-title">مبروك!</div>
+    <div class="result-desc" id="result-desc"></div>
+    <button class="btn btn-primary" id="btn-play-again">العب مرة أخرى</button>
+  </div>
+</div>
+
+<script>
+  const el = (id) => document.getElementById(id);
+
+  const screens = {
+    menu: el('screen-menu'),
+    custom: el('screen-custom'),
+    play: el('screen-play'),
+    result: el('screen-result'),
+  };
+
+  function showScreen(name) {
+    Object.values(screens).forEach(s => s.classList.add('hidden'));
+    screens[name].classList.remove('hidden');
+  }
+
+  let config = { min: 1, max: 10, attempts: 5 };
+  let secret = 0, attemptsUsed = 0;
+
+  function startRound() {
+    secret = Math.floor(Math.random() * (config.max - config.min + 1)) + config.min;
+    attemptsUsed = 0;
+    el('play-range').textContent = `${config.min} - ${config.max}`;
+    el('play-max-att').textContent = config.attempts;
+    el('play-attempt').textContent = 1;
+    el('direction-msg').textContent = '';
+    el('gauge-label').textContent = 'جاهز؟';
+    el('gauge-label').style.color = 'var(--muted)';
+    setNeedle(0);
+    el('input-guess').value = '';
+    showScreen('play');
+    setTimeout(() => el('input-guess').focus(), 50);
+  }
+
+  function setNeedle(percent) {
+    // من -90 درجة (بارد) إلى +90 درجة (ساخن)
+    const angle = -90 + percent * 180;
+    el('needle').style.transform = `rotate(${angle}deg)`;
+  }
+
+  function submitGuess() {
+    const input = el('input-guess');
+    const val = parseInt(input.value, 10);
+    if (isNaN(val) || val < config.min || val > config.max) {
+      el('direction-msg').textContent = 'أدخل رقماً ضمن النطاق المسموح';
+      el('direction-msg').style.color = 'var(--hot)';
+      return;
+    }
+
+    attemptsUsed++;
+    const range = Math.max(1, config.max - config.min);
+    const diff = Math.abs(val - secret);
+    const percent = Math.max(0, 1 - diff / range);
+    setNeedle(percent);
+
+    let label = 'بارد ❄️', color = 'var(--cold)';
+    if (percent > 0.85) { label = 'ساخن جداً 🔥'; color = 'var(--hot)'; }
+    else if (percent > 0.6) { label = 'دافئ'; color = 'var(--gold)'; }
+    else if (percent > 0.3) { label = 'فاتر'; color = '#c99bd6'; }
+    el('gauge-label').textContent = label;
+    el('gauge-label').style.color = color;
+
+    if (val === secret) {
+      endRound(true);
+      return;
+    }
+
+    if (attemptsUsed >= config.attempts) {
+      endRound(false);
+      return;
+    }
+
+    el('direction-msg').textContent = val > secret ? '⬇ الرقم أصغر من هذا' : '⬆ الرقم أكبر من هذا';
+    el('direction-msg').style.color = 'var(--text)';
+    el('play-attempt').textContent = attemptsUsed + 1;
+    input.value = '';
+    input.focus();
+  }
+
+  function endRound(won) {
+    if (won) {
+      el('result-icon').textContent = '🏆';
+      el('result-title').textContent = 'مبروك، عرفته!';
+      el('result-desc').innerHTML = `الرقم السرّي كان <b>${secret}</b> — استغرقت ${attemptsUsed} من ${config.attempts} محاولة`;
+    } else {
+      el('result-icon').textContent = '💫';
+      el('result-title').textContent = 'انتهت المحاولات';
+      el('result-desc').innerHTML = `الرقم السرّي كان <b>${secret}</b> — حاول مرة ثانية`;
+    }
+    showScreen('result');
+  }
+
+  // أزرار المستويات الثابتة
+  document.querySelectorAll('.level-btn[data-min]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      config = {
+        min: parseInt(btn.dataset.min, 10),
+        max: parseInt(btn.dataset.max, 10),
+        attempts: parseInt(btn.dataset.att, 10),
+      };
+      startRound();
+    });
+  });
+
+  // التخصيص
+  el('btn-custom').addEventListener('click', () => {
+    el('custom-error').textContent = '';
+    el('input-min').value = '';
+    el('input-max').value = '';
+    el('input-att').value = '';
+    showScreen('custom');
+    setTimeout(() => el('input-min').focus(), 50);
+  });
+  el('btn-back-1').addEventListener('click', () => showScreen('menu'));
+
+  el('btn-start-custom').addEventListener('click', () => {
+    const min = parseInt(el('input-min').value, 10);
+    const max = parseInt(el('input-max').value, 10);
+    const att = parseInt(el('input-att').value, 10);
+    const err = el('custom-error');
+
+    if (isNaN(min) || isNaN(max) || isNaN(att)) {
+      err.textContent = 'الرجاء تعبئة جميع الحقول بأرقام صحيحة';
+      return;
+    }
+    if (max <= min) {
+      err.textContent = 'رقم النهاية يجب أن يكون أكبر من رقم البداية';
+      return;
+    }
+    if (att < 1) {
+      err.textContent = 'عدد المحاولات يجب أن يكون واحداً على الأقل';
+      return;
+    }
+    err.textContent = '';
+    config = { min, max, attempts: att };
+    startRound();
+  });
+
+  el('btn-submit-guess').addEventListener('click', submitGuess);
+  el('input-guess').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitGuess(); });
+  el('input-min').addEventListener('keydown', (e) => { if (e.key === 'Enter') el('input-max').focus(); });
+  el('input-max').addEventListener('keydown', (e) => { if (e.key === 'Enter') el('input-att').focus(); });
+  el('input-att').addEventListener('keydown', (e) => { if (e.key === 'Enter') el('btn-start-custom').click(); });
+
+  el('btn-play-again').addEventListener('click', () => showScreen('menu'));
+
+  showScreen('menu');
+</script>
+</body>
+</html>
